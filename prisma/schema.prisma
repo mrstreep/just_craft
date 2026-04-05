@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model products {
+  id            BigInt    @id @default(autoincrement())
+  product_id    String?   @unique @db.Uuid
+  name          String?   @db.VarChar
+  name_official String?   @db.VarChar
+  product_type  String?   @db.VarChar
+  rest          Int?      @db.SmallInt
+  shop_id       String?   @db.Uuid
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime? @default(now()) @db.Timestamptz(6)
+  deleted_at    DateTime? @db.Timestamptz(6)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model users {
+  id                   BigInt    @id @default(autoincrement())
+  user_id              String?   @db.Uuid
+  organization_id      String?   @db.Uuid
+  name                 String?
+  phone_number         String?
+  email                String?
+  gender               String?
+  comment              String?
+  has_digital_card     Boolean?
+  has_accepted_malling Boolean?
+  discount             Int?      @db.SmallInt
+  points               Int?
+  is_deleted           Boolean?
+  created_at           DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime? @default(now()) @db.Timestamptz(6)
+  deleted_at           DateTime? @db.Timestamptz(6)
+  birthday             DateTime? @db.Date
+  creation_data        DateTime? @db.Date
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div id="app">
+        <h1>Vape Shop</h1>
+        <div class="product">
+            <p>Жидкость "Мята"</p>
+            <button onclick="order('Мята', 500)">Купить за 500₽</button>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        function order(item, price) {
+            const data = { item, price };
+            tg.sendData(JSON.stringify(data)); // Отправляет данные боту и закрывает окно
+        }
+    </script>
+</body>
+</html>

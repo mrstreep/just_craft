@@ -1,0 +1,36 @@
+{
+  "name": "just_craft",
+  "version": "0.0.1",
+  "description": "",
+  "homepage": "https://github.com/mrstreep/just_craft#readme",
+  "bugs": {
+    "url": "https://github.com/mrstreep/just_craft/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrstreep/just_craft.git"
+  },
+  "license": "ISC",
+  "author": "befkit",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx ts-node index.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.6.0",
+    "@prisma/client": "^7.6.0",
+    "express": "^5.2.1",
+    "grammy": "^1.41.1",
+    "pg": "^8.20.0",
+    "telegramsjs": "^4.13.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/pg": "^8.20.0",
+    "dotenv": "^17.3.1",
+    "prisma": "^7.6.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
