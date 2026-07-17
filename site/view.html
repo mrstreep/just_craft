@@ -1,26 +1,191 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Just Craft Mini App</title>
+    <link rel="stylesheet" href="/style.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-    <div id="app">
-        <h1>Vape Shop</h1>
-        <div class="product">
-            <p>Жидкость "Мята"</p>
-            <button onclick="order('Мята', 500)">Купить за 500₽</button>
+<main class="shell">
+    <section class="hero">
+        <p class="eyebrow">Telegram Mini App</p>
+        <h1>Just Craft</h1>
+        <p class="lead">
+            Демка интерфейса для вейпшопа: авторизация через Telegram, просмотр броней и остатков.
+        </p>
+        <div class="hero-badges">
+            <span>Telegram Auth</span>
+            <span>Bookings</span>
+            <span>Inventory</span>
         </div>
-    </div>
+    </section>
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+    <section class="panel panel-accent">
+        <div class="panel-header">
+            <div>
+                <p class="label">Статус Mini App</p>
+                <h2>Подключение к Telegram</h2>
+            </div>
+            <span id="telegram-status" class="status-pill status-waiting">Проверяем</span>
+        </div>
 
-        function order(item, price) {
-            const data = { item, price };
-            tg.sendData(JSON.stringify(data)); // Отправляет данные боту и закрывает окно
+        <div class="grid">
+            <article class="card">
+                <p class="label">1. Авторизация</p>
+                <h3>Передача initData</h3>
+                <p class="muted">
+                    Если страница открыта внутри Telegram, кнопка возьмет <code>Telegram.WebApp.initData</code> и
+                    отправит его в <code>POST /auth/telegram</code>.
+                </p>
+                <button id="auth-button" class="button button-primary" type="button">
+                    Авторизоваться через Telegram
+                </button>
+            </article>
+
+            <article class="card">
+                <p class="label">Fallback для браузера</p>
+                <h3>Локальная проверка верстки</h3>
+                <p class="muted">
+                    В обычном браузере Telegram не передает <code>initData</code>, поэтому здесь можно просто
+                    посмотреть экран и тексты состояний.
+                </p>
+                <textarea id="init-data-input" class="input" rows="5" placeholder="Сюда можно вставить initData вручную для теста"></textarea>
+                <button id="manual-auth-button" class="button button-secondary" type="button">
+                    Отправить initData вручную
+                </button>
+            </article>
+        </div>
+    </section>
+
+    <section class="grid grid-actions">
+        <article class="card card-feature">
+            <div class="feature-marker"></div>
+            <p class="label">2. Брони</p>
+            <h3>Посмотреть брони</h3>
+            <p class="muted">
+                Сейчас здесь заглушка. Кнопка вызывает <code>GET /bookings</code> и показывает ответ сервера.
+            </p>
+            <button id="bookings-button" class="button button-ghost" type="button">Открыть брони</button>
+        </article>
+
+        <article class="card card-feature">
+            <div class="feature-marker"></div>
+            <p class="label">3. Остатки</p>
+            <h3>Посмотреть остатки</h3>
+            <p class="muted">
+                Сейчас здесь заглушка. Кнопка вызывает <code>GET /inventory</code> и показывает ответ сервера.
+            </p>
+            <button id="inventory-button" class="button button-ghost" type="button">Открыть остатки</button>
+        </article>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="label">Ответы API</p>
+                <h2>Консоль страницы</h2>
+            </div>
+        </div>
+        <pre id="output" class="output">Ожидание действий...</pre>
+    </section>
+</main>
+
+<script>
+    const telegramApp = window.Telegram?.WebApp;
+    const output = document.getElementById("output");
+    const telegramStatus = document.getElementById("telegram-status");
+    const initDataInput = document.getElementById("init-data-input");
+
+    function setOutput(title, payload) {
+        output.textContent = `${title}\n\n${typeof payload === "string" ? payload : JSON.stringify(payload, null, 2)}`;
+    }
+
+    function setTelegramState(isReady) {
+        telegramStatus.textContent = isReady ? "Telegram найден" : "Обычный браузер";
+        telegramStatus.className = `status-pill ${isReady ? "status-ok" : "status-waiting"}`;
+    }
+
+    async function callApi(url, options = {}) {
+        const response = await fetch(url, {
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers ?? {}),
+            },
+            ...options,
+        });
+
+        const text = await response.text();
+
+        try {
+            return {
+                ok: response.ok,
+                status: response.status,
+                body: JSON.parse(text),
+            };
+        } catch {
+            return {
+                ok: response.ok,
+                status: response.status,
+                body: text,
+            };
         }
-    </script>
+    }
+
+    async function authWithInitData(initData) {
+        if (!initData) {
+            setOutput("Авторизация недоступна", "initData отсутствует. Открой страницу внутри Telegram Mini App или вставь initData вручную.");
+            return;
+        }
+
+        setOutput("POST /auth/telegram", "Отправка запроса...");
+
+        try {
+            const result = await callApi("/auth/telegram", {
+                method: "POST",
+                body: JSON.stringify({ initData }),
+            });
+
+            setOutput(`POST /auth/telegram -> ${result.status}`, result.body);
+        } catch (error) {
+            setOutput("Ошибка сети", error instanceof Error ? error.message : String(error));
+        }
+    }
+
+    document.getElementById("auth-button").addEventListener("click", async () => {
+        await authWithInitData(telegramApp?.initData);
+    });
+
+    document.getElementById("manual-auth-button").addEventListener("click", async () => {
+        await authWithInitData(initDataInput.value.trim());
+    });
+
+    document.getElementById("bookings-button").addEventListener("click", async () => {
+        setOutput("GET /bookings", "Загрузка...");
+        const result = await callApi("/bookings");
+        setOutput(`GET /bookings -> ${result.status}`, result.body);
+    });
+
+    document.getElementById("inventory-button").addEventListener("click", async () => {
+        setOutput("GET /inventory", "Загрузка...");
+        const result = await callApi("/inventory");
+        setOutput(`GET /inventory -> ${result.status}`, result.body);
+    });
+
+    if (telegramApp) {
+        telegramApp.ready();
+        telegramApp.expand();
+        setTelegramState(true);
+        setOutput("Mini App готово", {
+            platform: telegramApp.platform,
+            colorScheme: telegramApp.colorScheme,
+            hasInitData: Boolean(telegramApp.initData),
+        });
+    } else {
+        setTelegramState(false);
+        setOutput("Режим браузера", "Telegram WebApp SDK не обнаружен. Это нормально для обычного браузера.");
+    }
+</script>
 </body>
 </html>

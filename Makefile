@@ -1,9 +1,24 @@
-start:
-	npx ts-node index.ts
+cert:
+	bash ./scripts/generate-localhost-cert.sh
 
-bot:
-	npx ts-node index.ts
-	npx ts-node bot.ts
+start:
+	node --loader ts-node/esm index.ts
 
 test:
-	npx ts-node test.ts
+	node --loader ts-node/esm test.ts
+
+cron:
+	npx tsx ./site/src/cron/cron.ts
+
+bot:
+	node --loader ts-node/esm bot.ts
+
+start2:
+	npx tsx index.ts
+
+
+
+db:
+	prisma db pull
+	prisma generate
+

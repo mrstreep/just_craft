@@ -10,6 +10,6 @@ export default defineConfig({
   },
   datasource: {
     // url: process.env.DATABASE_URL,
-    url: process.env.DIRECT_URL
+    url: process.env.DIRECT_URL || "postgresql://postgres.drasmlicfjpefxqfrvoi:q2Cwg3Y%2Bw%2FVDN2Z@aws-1-eu-west-2.pooler.supabase.com:5432/postgres?pgbouncer=true"
   },
 });

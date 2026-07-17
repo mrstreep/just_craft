@@ -1,7 +1,6 @@
-import { Bot, Keyboard } from "grammy";
-import { PrismaClient } from "./generated/prisma/client.ts";
+import {Bot, InlineKeyboard, Keyboard} from "grammy";
+import { PrismaClient } from "./generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { BotButtons } from "./commands.ts";
 
 const prisma = new PrismaClient({
     adapter: new PrismaPg('postgresql://postgres.drasmlicfjpefxqfrvoi:q2Cwg3Y%2Bw%2FVDN2Z@aws-1-eu-west-2.pooler.supabase.com:6543/postgres?pgbouncer=true')
@@ -14,11 +13,20 @@ const shareContactKeyboard = new Keyboard()
     .resized()
     .oneTime();
 
-const mainKeyboard = new Keyboard()
-    .text("Получить пользователей")
+// const mainKeyboard = new Keyboard()
+//     .text("Мой профиль")
+//     .row()
+//     .text("Получить товары")
+//     .resized();
+
+const iKeyboard = new InlineKeyboard()
+    .webApp('Открыть веб-приложение', 'https://127.0.0.1:3000')
     .row()
-    .text("Получить товары")
-    .resized();
+    .text('Мой профиль', 'profile')
+    .row()
+    .text('Посмотреть товары', 'products');
+
+
 
 await bot.api.setMyCommands([
     { command: 'start', description: 'Start the bot' },
@@ -26,7 +34,7 @@ await bot.api.setMyCommands([
 ]);
 
 bot.command("start", async (ctx) => {
-    await ctx.reply("Привет! Давай знакомиться. Нажми на кнопку для регистрации или авторизации:", {
+    await ctx.reply("Привет! Давай знакомиться. Нажми на кнопку для регистрации/авторизации:", {
         reply_markup: shareContactKeyboard,
     });
 });
@@ -37,7 +45,7 @@ bot.command("start", async (ctx) => {
 //             'x-kontur-apikey': '62ade162-1da3-37f4-fb54-afbc4ea5aecc'
 //         },      
 //     });
-
+//
 //     const result = await response.json();
 //     await ctx.reply(JSON.stringify(result, null, 2));
 // });
@@ -47,11 +55,11 @@ bot.command("start", async (ctx) => {
 //     const items = await prisma.products.findMany({
 //         take: 5
 //     });
-
+//
 //     const productList = items
 //         .map((item) => `${item.name_official}, остатки: ${item.rest}`)
 //         .join('\n');
-
+//
 //     await ctx.reply(`Всего товаров: ${count}. Первые 5 товаров:\n${productList}`);
 // });
 
@@ -73,20 +81,24 @@ bot.on('message:contact', async (ctx) => {
 
     const user = await prisma.users.findFirst({
         where: {
-            phone_number: contact.phone_number
+            phone_number: contact.phone_number.slice(1)
         }
     });
+    console.log(user);
     if (!user) {
         await ctx.reply('Ой! Похоже мы не знакомы');
         return;
     }
 
-    await ctx.reply(`Пользователь: ${user.name}, номер телефона: ${user.phone_number}, кол-во баллов: ${user.points}`);
+    await ctx.reply(`Добро пожаловать, ${user.name}! Выбери раздел:`, {
+        reply_markup: iKeyboard
+    });
 });
 
-bot.on("callback_query:data", async (ctx) => {
-    console.log("Данные колбэка:", ctx.callbackQuery.data);
-    await ctx.answerCallbackQuery();
-});
+
+
+// bot.callbackQuery('products', async (ctx) => {
+//     prisma.products.findMany()
+// })
 
 bot.start();
