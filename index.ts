@@ -1,3 +1,5 @@
+import 'dotenv/config';
+
 import Fastify from 'fastify';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -15,6 +17,8 @@ const siteDir = path.join(__dirname, 'site');
 const app = Fastify({
     logger: true,
 });
+
+console.log('ENV:', process.env.DATABASE_URL)
 
 app.register(productRoute);
 app.register(meRoute);

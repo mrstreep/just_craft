@@ -1,12 +1,13 @@
+import 'dotenv';
 import {Bot, InlineKeyboard, Keyboard} from "grammy";
 import { PrismaClient } from "./generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const prisma = new PrismaClient({
-    adapter: new PrismaPg('postgresql://postgres.drasmlicfjpefxqfrvoi:q2Cwg3Y%2Bw%2FVDN2Z@aws-1-eu-west-2.pooler.supabase.com:6543/postgres?pgbouncer=true')
+    adapter: new PrismaPg(process.env.DATABASE_URL!)
 });
 
-const bot = new Bot("8265222523:AAHXmVf6_zIqtzBmpe811OpUz96-bPAGWr8");
+const bot = new Bot(process.env.BOT_TOKEN!);
 
 const shareContactKeyboard = new Keyboard()
     .requestContact('Поделиться номером телефона')

@@ -2,7 +2,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../../generated/prisma/client.js";
 
 const prisma = new PrismaClient({
-    adapter: new PrismaPg('postgresql://postgres.drasmlicfjpefxqfrvoi:q2Cwg3Y%2Bw%2FVDN2Z@aws-1-eu-west-2.pooler.supabase.com:6543/postgres?pgbouncer=true')
+    adapter: new PrismaPg(process.env.DATABASE_URL!)
 });
 
 export async function findAllProducts(type: number, page: number = 1, limit: number = 20) {
