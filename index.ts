@@ -4,7 +4,6 @@ import Fastify from 'fastify';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findAllProducts } from "./site/src/services/products.js";
 import {productRoute} from "./site/src/routes/product.js";
 import {meRoute} from "./site/src/routes/me.js";
 import {categoriesRoute} from "./site/src/routes/categories.js";
@@ -17,8 +16,6 @@ const siteDir = path.join(__dirname, 'site');
 const app = Fastify({
     logger: true,
 });
-
-console.log('ENV:', process.env.DATABASE_URL)
 
 app.register(productRoute);
 app.register(meRoute);

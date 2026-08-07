@@ -17,7 +17,11 @@ export const productRoute: FastifyPluginAsync = async (app) => {
         const { page, limit } = req.query;
         const type_id = 5;
 
-        const data = await findAllProducts(Number(type_id), Number(page), Number(limit));
+        const data = await findAllProducts(
+            Number(type_id),
+            page ? Number(page) : 1,
+            limit ? Number(limit) : 20
+        );
         console.log(data);
         return data;
     })

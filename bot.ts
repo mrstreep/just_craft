@@ -82,7 +82,7 @@ bot.on('message:contact', async (ctx) => {
 
     const user = await prisma.users.findFirst({
         where: {
-            phone_number: contact.phone_number.slice(1)
+            phone_number: contact.phone_number.replace(/\D/g, '')
         }
     });
     console.log(user);
